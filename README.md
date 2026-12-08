@@ -58,12 +58,6 @@ Open the repository in VS Code or a Codespace, switch Copilot Chat to **Agent mo
 - "Write Playwright tests that check the default scenario shows $28,800 year-1 uplift."
 - "Add a GitHub Actions workflow that validates the HTML and runs the tests on every pull request."
 
-## Before you publish
-
-- [ ] Get approval from marketing or legal before using any company name, logo or "official" wording
-- [ ] Use only public list prices and illustrative margins. Never publish internal, confidential or partner-programme rates.
-- [ ] Commit no API keys, customer names or internal links
-- [ ] Point the booking link at an approved channel, such as Microsoft Bookings or Microsoft Forms
 
 ## Disclaimer
 
