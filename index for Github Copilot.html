@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>MSP CSP Profit Calculator</title>
+<meta name="description" content="Free calculator for Managed Service Providers: estimate the margin you could earn by owning your customers' Microsoft 365 licensing through a CSP distributor.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MSP CSP Profit Calculator">
+<meta property="og:description" content="How much Microsoft licensing margin is your MSP leaving on the table? Find out in 60 seconds.">
+<meta name="twitter:card" content="summary">
+<style>
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef2f8;
+  --text: #14213d;
+  --muted: #5b6478;
+  --border: #d9dfeb;
+  --brand: #3b3bd6;
+  --brand-2: #00a3a3;
+  --brand-soft: #e8e8ff;
+  --good: #0a8a4a;
+  --warn: #b25e00;
+  --bar-today: #a7b0c4;
+  --bar-dist: #3b3bd6;
+  --shadow: 0 1px 2px rgba(20,33,61,.06), 0 8px 24px rgba(20,33,61,.06);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1320;
+    --surface: #161d2e;
+    --surface-2: #1d2640;
+    --text: #e8ecf5;
+    --muted: #a3acc2;
+    --border: #2c3652;
+    --brand: #8b8bff;
+    --brand-2: #38d0d0;
+    --brand-soft: #23264d;
+    --good: #45d08a;
+    --warn: #f0a649;
+    --bar-today: #56607a;
+    --bar-dist: #8b8bff;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+a { color: var(--brand); }
+.wrap { max-width: 1180px; margin-inline: auto; padding-inline: 20px; }
+header.hero {
+  background: linear-gradient(135deg, var(--brand) 0%, #6a3bd6 55%, var(--brand-2) 100%);
+  color: #fff;
+  padding-block: 44px 72px;
+}
+.badge {
+  display: inline-block;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: .82rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.hero h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); margin-block: 14px 8px; line-height: 1.15; }
+.hero p { font-size: 1.1rem; max-width: 720px; margin: 0; opacity: .95; }
+main { margin-block-start: -44px; padding-block-end: 40px; }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-block-end: 20px;
+}
+.card h2 { font-size: 1.05rem; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+.step {
+  display: inline-grid; place-items: center;
+  inline-size: 26px; block-size: 26px; border-radius: 50%;
+  background: var(--brand-soft); color: var(--brand); font-size: .85rem; font-weight: 700;
+}
+.hint { color: var(--muted); font-size: .86rem; margin: 0 0 14px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+label { display: block; font-size: .85rem; font-weight: 600; margin-block-end: 4px; }
+label small { display: block; font-weight: 400; color: var(--muted); }
+input[type=number], input[type=text] {
+  inline-size: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--brand-2); outline-offset: 2px; }
+table { inline-size: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: 8px 6px; border-block-end: 1px solid var(--border); text-align: start; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: end; font-variant-numeric: tabular-nums; }
+.mix td input[type=number] { max-inline-size: 92px; }
+.mix td:first-child input { min-inline-size: 150px; }
+.mix-total { font-size: .85rem; color: var(--muted); margin-block-start: 8px; }
+.mix-total.warn { color: var(--warn); }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  border-radius: 8px; padding: 8px 14px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+}
+.btn:hover { border-color: var(--brand); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.icon { padding: 4px 10px; font-size: 1rem; line-height: 1; }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-block-start: 12px; }
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.kpi { background: var(--surface-2); border-radius: 12px; padding: 14px; }
+.kpi .label { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.kpi .value { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kpi.hero-kpi {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, var(--brand-soft), var(--surface-2));
+  border: 1px solid var(--brand);
+}
+.kpi.hero-kpi .value { font-size: 2.3rem; color: var(--good); }
+.kpi .sub { font-size: .82rem; color: var(--muted); }
+.chart-wrap { margin-block-start: 8px; }
+.legend { display: flex; gap: 16px; font-size: .84rem; color: var(--muted); margin-block-start: 6px; flex-wrap: wrap; }
+.swatch { display: inline-block; inline-size: 12px; block-size: 12px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.sw-today { background: var(--bar-today); }
+.sw-dist { background: var(--bar-dist); }
+svg text { fill: var(--muted); font-size: 12px; font-family: inherit; }
+svg .bar-today { fill: var(--bar-today); }
+svg .bar-dist { fill: var(--bar-dist); }
+svg .axis { stroke: var(--border); }
+svg .val { fill: var(--text); font-weight: 600; }
+.cta {
+  background: linear-gradient(135deg, var(--brand) 0%, #6a3bd6 60%, var(--brand-2) 100%);
+  color: #fff; border: 0;
+}
+.cta h2 { color: #fff; font-size: 1.3rem; }
+.cta p { margin-block: 6px 16px; opacity: .95; }
+.cta .btn.primary { background: #fff; color: #3b3bd6; border-color: #fff; font-size: 1rem; padding: 11px 18px; text-decoration: none; display: inline-block; }
+.cta ul { margin: 0 0 16px; padding-inline-start: 20px; }
+.toast { font-size: .85rem; color: var(--good); min-block-size: 1.2em; margin-block-start: 8px; }
+footer { color: var(--muted); font-size: .82rem; padding-block: 10px 40px; }
+footer p { margin-block: 6px; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media print {
+  header.hero { padding-block: 16px; }
+  main { margin-block-start: 0; }
+  .row-actions, .btn, .cta .btn { display: none !important; }
+  .grid { grid-template-columns: 1fr; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">Free tool for Microsoft partners &amp; MSPs</span>
+    <h1>MSP CSP Profit Calculator</h1>
+    <p>How much Microsoft licensing margin is your MSP leaving on the table? Enter your customer base and licence mix to see what owning the licensing relationship through a CSP distributor could be worth over 3 years.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid">
+    <!-- INPUTS -->
+    <section aria-labelledby="inputs-title">
+      <h2 id="inputs-title" class="sr-only">Your inputs</h2>
+
+      <div class="card">
+        <h2><span class="step">1</span>Your customer base</h2>
+        <p class="hint">Rough numbers are fine. You can share your scenario afterwards.</p>
+        <div class="fields">
+          <div><label for="customers">Managed customers</label><input id="customers" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div><label for="seats">Avg. users per customer</label><input id="seats" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div><label for="growth">Seat growth per year (%)</label><input id="growth" type="number" min="-50" max="200" step="1" inputmode="decimal"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span>Licence mix</h2>
+        <p class="hint">Share of users on each product. Prices are US list (per user / month, annual commitment). Edit them to match your market.</p>
+        <table class="mix" aria-describedby="mixTotal">
+          <thead><tr><th scope="col">Product</th><th scope="col" class="num">$ / user / mo</th><th scope="col" class="num">% of users</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+          <tbody id="mixBody"></tbody>
+        </table>
+        <p id="mixTotal" class="mix-total" aria-live="polite"></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="addRow">+ Add product</button>
+          <button type="button" class="btn" id="resetAll">Reset to defaults</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">3</span>Today vs. with a CSP distributor</h2>
+        <p class="hint">Defaults are illustrative only. Confirm actual margins and incentives with your distributor.</p>
+        <div class="fields">
+          <div><label for="todayMargin">Your licence margin today (%)<small>0% if customers buy direct</small></label><input id="todayMargin" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
+          <div><label for="distMargin">Licence margin via distributor (%)<small>Illustrative</small></label><input id="distMargin" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
+          <div><label for="incentive">Incentives &amp; rebates (%)<small>Illustrative, programme-dependent</small></label><input id="incentive" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
+          <div><label for="services">New bundled services ($ / user / mo)<small>Optional, for example security or backup</small></label><input id="services" type="number" min="0" step="0.5" inputmode="decimal"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section aria-labelledby="results-title">
+      <div class="card" aria-live="polite">
+        <h2 id="results-title">Your results</h2>
+        <p class="hint" id="resultsHint"></p>
+        <div class="kpis">
+          <div class="kpi hero-kpi">
+            <div class="label">Extra profit in year 1 with a CSP distributor</div>
+            <div class="value" id="kUplift">$0</div>
+            <div class="sub" id="kUplift3"></div>
+          </div>
+          <div class="kpi"><div class="label">Licence spend you'd manage (yr 1)</div><div class="value" id="kVolume">$0</div><div class="sub" id="kSeats"></div></div>
+          <div class="kpi"><div class="label">Avg. licence value per user</div><div class="value" id="kArpu">$0</div><div class="sub">per month</div></div>
+          <div class="kpi"><div class="label">Licence profit today (yr 1)</div><div class="value" id="kToday">$0</div></div>
+          <div class="kpi"><div class="label">Profit with distributor (yr 1)</div><div class="value" id="kDist">$0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3-year outlook</h2>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 560 260" role="img" aria-labelledby="chartTitle chartDesc" width="100%">
+            <title id="chartTitle">Annual profit: today vs. with a CSP distributor</title>
+            <desc id="chartDesc">Grouped bar chart comparing annual licence profit over three years.</desc>
+          </svg>
+          <div class="legend"><span><span class="swatch sw-today"></span>Today</span><span><span class="swatch sw-dist"></span>With CSP distributor</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Year-1 breakdown by product</h2>
+        <table>
+          <thead><tr><th scope="col">Product</th><th scope="col" class="num">Users</th><th scope="col" class="num">Annual spend</th><th scope="col" class="num">Your profit</th></tr></thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+        <div class="row-actions">
+          <button type="button" class="btn primary" id="copyLink">Copy link to this scenario</button>
+          <button type="button" class="btn" id="copySummary">Copy summary for LinkedIn</button>
+          <button type="button" class="btn" id="printBtn">Print / save as PDF</button>
+        </div>
+        <p class="toast" id="toast" role="status"></p>
+      </div>
+
+      <div class="card cta" id="contact">
+        <h2>Want to see if your numbers hold up?</h2>
+        <p>Book a free 15-minute call. We'll go through your actual licence mix and look at:</p>
+        <ul>
+          <li>Real partner margins and current Microsoft incentive programmes</li>
+          <li>Moving existing customers to CSP without disruption</li>
+          <li>Billing, provisioning and support handled by a distributor</li>
+        </ul>
+        <a class="btn primary" id="ctaBtn" href="#contact">Book a 15-min partner call</a>
+        <p id="ctaFallback"></p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p><strong>Estimates only.</strong> This tool gives illustrative estimates, not a quote or financial advice. Default prices are Microsoft US list prices per user per month on an annual commitment, as published in November 2026, and may change. Actual partner margins, incentives and pricing depend on your distributor agreement, Microsoft programme eligibility, currency and billing term.</p>
+    <p id="credit">Built with GitHub Copilot. No data you enter leaves your browser.</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== CONFIGURATION: edit these before publishing ===== */
+  var CONFIG = {
+    ownerName: "Nick Watson",
+    linkedinUrl: "https://www.linkedin.com/in/nick-watson1/",
+    bookingUrl: "https://bookings.cloud.microsoft/bookwithme/user/0ea0a48c7afc4b4f8132712cc20d3d26@softwareone.com/meetingtype/MU8bXRdeL0-JUEp8dnBNsw2?anonymous&ismsaljsauthenabled&ep=mLinkFromTile",
+    currency: "USD",
+    locale: "en-US"
+  };
+
+  var DEFAULTS = {
+    customers: 40,
+    seats: 25,
+    growth: 10,
+    todayMargin: 0,
+    distMargin: 10,
+    incentive: 2,
+    services: 0,
+    mix: [
+      { name: "Microsoft 365 Business Basic", price: 7.00, pct: 20 },
+      { name: "Microsoft 365 Business Standard", price: 14.00, pct: 35 },
+      { name: "Microsoft 365 Business Premium", price: 22.00, pct: 35 },
+      { name: "Microsoft 365 E3", price: 39.00, pct: 10 },
+      { name: "Microsoft 365 Copilot Business (add-on)", price: 21.00, pct: 10 }
+    ]
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var money = new Intl.NumberFormat(CONFIG.locale, { style: "currency", currency: CONFIG.currency, maximumFractionDigits: 0 });
+  var money2 = new Intl.NumberFormat(CONFIG.locale, { style: "currency", currency: CONFIG.currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var intf = new Intl.NumberFormat(CONFIG.locale, { maximumFractionDigits: 0 });
+  var scalarIds = ["customers", "seats", "growth", "todayMargin", "distMargin", "incentive", "services"];
+  var state = clone(DEFAULTS);
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function num(v, fallback) { var n = parseFloat(v); return isFinite(n) ? n : (fallback || 0); }
+  function compact(n) {
+    var a = Math.abs(n);
+    if (a >= 1e6) return "$" + (n / 1e6).toFixed(1) + "M";
+    if (a >= 1e3) return "$" + Math.round(n / 1e3) + "k";
+    return "$" + Math.round(n);
+  }
+
+  /* ---------- URL state (shareable scenarios) ---------- */
+  function encodeState() {
+    var p = new URLSearchParams();
+    scalarIds.forEach(function (k) { p.set(k, state[k]); });
+    p.set("mix", state.mix.map(function (r) { return [r.name, r.price, r.pct].join("~"); }).join("|"));
+    return p.toString();
+  }
+  function loadFromHash() {
+    if (!location.hash || location.hash.length < 3 || location.hash === "#contact") return;
+    try {
+      var p = new URLSearchParams(location.hash.slice(1));
+      scalarIds.forEach(function (k) { if (p.has(k)) state[k] = num(p.get(k), DEFAULTS[k]); });
+      if (p.get("mix")) {
+        var rows = p.get("mix").split("|").map(function (s) {
+          var f = s.split("~");
+          return { name: (f[0] || "Product").slice(0, 80), price: num(f[1]), pct: num(f[2]) };
+        }).filter(function (r) { return r.name; });
+        if (rows.length) state.mix = rows.slice(0, 20);
+      }
+    } catch (e) { state = clone(DEFAULTS); }
+  }
+
+  /* ---------- Rendering inputs ---------- */
+  function syncScalarInputs() { scalarIds.forEach(function (k) { $(k).value = state[k]; }); }
+
+  function renderMix() {
+    var body = $("mixBody");
+    body.textContent = "";
+    state.mix.forEach(function (row, i) {
+      var tr = document.createElement("tr");
+
+      var tdName = document.createElement("td");
+      var name = document.createElement("input");
+      name.type = "text"; name.value = row.name; name.setAttribute("aria-label", "Product name, row " + (i + 1));
+      name.addEventListener("input", function () { state.mix[i].name = name.value; update(); });
+      tdName.appendChild(name);
+
+      var tdPrice = document.createElement("td"); tdPrice.className = "num";
+      var price = document.createElement("input");
+      price.type = "number"; price.min = "0"; price.step = "0.01"; price.value = row.price;
+      price.setAttribute("aria-label", "Price per user per month for " + row.name);
+      price.addEventListener("input", function () { state.mix[i].price = num(price.value); update(); });
+      tdPrice.appendChild(price);
+
+      var tdPct = document.createElement("td"); tdPct.className = "num";
+      var pct = document.createElement("input");
+      pct.type = "number"; pct.min = "0"; pct.max = "100"; pct.step = "1"; pct.value = row.pct;
+      pct.setAttribute("aria-label", "Percent of users on " + row.name);
+      pct.addEventListener("input", function () { state.mix[i].pct = num(pct.value); update(); });
+      tdPct.appendChild(pct);
+
+      var tdDel = document.createElement("td");
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn icon"; del.textContent = "\u00d7";
+      del.setAttribute("aria-label", "Remove " + row.name);
+      del.addEventListener("click", function () { state.mix.splice(i, 1); renderMix(); update(); });
+      tdDel.appendChild(del);
+
+      tr.appendChild(tdName); tr.appendChild(tdPrice); tr.appendChild(tdPct); tr.appendChild(tdDel);
+      body.appendChild(tr);
+    });
+  }
+
+  /* ---------- Model ---------- */
+  function calc() {
+    var seats1 = Math.max(0, state.customers) * Math.max(0, state.seats);
+    var g = state.growth / 100;
+    var arpu = state.mix.reduce(function (s, r) { return s + Math.max(0, r.price) * Math.max(0, r.pct) / 100; }, 0);
+    var distRate = (state.distMargin + state.incentive) / 100;
+    var todayRate = state.todayMargin / 100;
+    var years = [1, 2, 3].map(function (y) {
+      var seats = seats1 * Math.pow(1 + g, y - 1);
+      var volume = seats * arpu * 12;
+      var today = volume * todayRate;
+      var dist = volume * distRate + seats * Math.max(0, state.services) * 12;
+      return { year: y, seats: seats, volume: volume, today: today, dist: dist, uplift: dist - today };
+    });
+    var breakdown = state.mix.map(function (r) {
+      var users = seats1 * Math.max(0, r.pct) / 100;
+      var spend = users * Math.max(0, r.price) * 12;
+      return { name: r.name, users: users, spend: spend, profit: spend * distRate };
+    });
+    return { seats1: seats1, arpu: arpu, years: years, breakdown: breakdown, distRate: distRate };
+  }
+
+  /* ---------- Output ---------- */
+  function renderChart(years) {
+    var svg = $("chart");
+    Array.prototype.slice.call(svg.querySelectorAll("g")).forEach(function (n) { n.remove(); });
+    var NS = "http://www.w3.org/2000/svg";
+    var W = 560, H = 260, padL = 20, padR = 20, padT = 24, padB = 34;
+    var max = Math.max(1, Math.max.apply(null, years.map(function (y) { return Math.max(y.today, y.dist); })));
+    var g = document.createElementNS(NS, "g");
+    var base = H - padB;
+    var axis = document.createElementNS(NS, "line");
+    axis.setAttribute("x1", padL); axis.setAttribute("x2", W - padR);
+    axis.setAttribute("y1", base); axis.setAttribute("y2", base); axis.setAttribute("class", "axis");
+    g.appendChild(axis);
+    var groupW = (W - padL - padR) / years.length;
+    var barW = Math.min(64, groupW * 0.3);
+    years.forEach(function (y, i) {
+      var cx = padL + groupW * i + groupW / 2;
+      [["today", y.today, cx - barW - 4], ["dist", y.dist, cx + 4]].forEach(function (b) {
+        var h = (b[1] / max) * (base - padT);
+        var r = document.createElementNS(NS, "rect");
+        r.setAttribute("x", b[2]); r.setAttribute("y", base - h);
+        r.setAttribute("width", barW); r.setAttribute("height", Math.max(0, h));
+        r.setAttribute("rx", 4); r.setAttribute("class", "bar-" + b[0]);
+        var t = document.createElementNS(NS, "title");
+        t.textContent = "Year " + y.year + " " + (b[0] === "today" ? "today" : "with distributor") + ": " + money.format(b[1]);
+        r.appendChild(t);
+        g.appendChild(r);
+        var lbl = document.createElementNS(NS, "text");
+        lbl.setAttribute("x", b[2] + barW / 2); lbl.setAttribute("y", base - h - 6);
+        lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("class", "val");
+        lbl.textContent = compact(b[1]);
+        g.appendChild(lbl);
+      });
+      var yl = document.createElementNS(NS, "text");
+      yl.setAttribute("x", cx); yl.setAttribute("y", H - 10); yl.setAttribute("text-anchor", "middle");
+      yl.textContent = "Year " + y.year;
+      g.appendChild(yl);
+    });
+    svg.appendChild(g);
+  }
+
+  function renderBreakdown(rows) {
+    var body = $("breakdownBody");
+    body.textContent = "";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [r.name, intf.format(r.users), money.format(r.spend), money.format(r.profit)].forEach(function (v, i) {
+        var td = document.createElement("td");
+        if (i > 0) td.className = "num";
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  var lastResult = null;
+  function update() {
+    var r = calc();
+    lastResult = r;
+    var y1 = r.years[0];
+    var total3 = r.years.reduce(function (s, y) { return s + y.uplift; }, 0);
+    $("kUplift").textContent = money.format(y1.uplift);
+    $("kUplift3").textContent = money.format(total3) + " over 3 years at " + state.growth + "% annual seat growth";
+    $("kVolume").textContent = money.format(y1.volume);
+    $("kSeats").textContent = intf.format(r.seats1) + " users across " + intf.format(state.customers) + " customers";
+    $("kArpu").textContent = money2.format(r.arpu);
+    $("kToday").textContent = money.format(y1.today);
+    $("kDist").textContent = money.format(y1.dist);
+    $("resultsHint").textContent = "Based on " + (state.distMargin + state.incentive).toFixed(1).replace(/\.0$/, "") + "% combined margin and incentives" + (state.services > 0 ? " plus " + money2.format(state.services) + " per user per month in bundled services." : ".");
+
+    var basePct = state.mix.filter(function (m) { return !/add-on/i.test(m.name); }).reduce(function (s, m) { return s + m.pct; }, 0);
+    var mt = $("mixTotal");
+    mt.textContent = "Core plans add up to " + basePct + "% of users (add-ons such as Copilot are counted on top)." + (basePct !== 100 ? " Tip: aim for 100%." : "");
+    mt.className = "mix-total" + (basePct !== 100 ? " warn" : "");
+
+    renderChart(r.years);
+    renderBreakdown(r.breakdown);
+    history.replaceState(null, "", "#" + encodeState());
+  }
+
+  /* ---------- Actions ---------- */
+  function toast(msg) { var t = $("toast"); t.textContent = msg; setTimeout(function () { t.textContent = ""; }, 3500); }
+  function copy(text, okMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, function () { fallbackCopy(text, okMsg); });
+    } else { fallbackCopy(text, okMsg); }
+  }
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); } catch (e) { toast("Copy not supported. Select and copy manually."); }
+    ta.remove();
+  }
+
+  function wire() {
+    scalarIds.forEach(function (k) {
+      $(k).addEventListener("input", function () { state[k] = num($(k).value); update(); });
+    });
+    $("addRow").addEventListener("click", function () {
+      state.mix.push({ name: "New product", price: 10, pct: 0 });
+      renderMix(); update();
+    });
+    $("resetAll").addEventListener("click", function () {
+      state = clone(DEFAULTS); syncScalarInputs(); renderMix(); update(); toast("Reset to defaults.");
+    });
+    $("copyLink").addEventListener("click", function () {
+      copy(location.href.split("#")[0] + "#" + encodeState(), "Link copied. Anyone who opens it will see this scenario.");
+    });
+    $("copySummary").addEventListener("click", function () {
+      var r = lastResult, y1 = r.years[0];
+      var total3 = r.years.reduce(function (s, y) { return s + y.uplift; }, 0);
+      var text = "I just ran my MSP's numbers through the CSP Profit Calculator:\n" +
+        "\u2022 " + intf.format(r.seats1) + " Microsoft 365 users across " + intf.format(state.customers) + " customers\n" +
+        "\u2022 " + money.format(y1.volume) + " in annual licence spend under management\n" +
+        "\u2022 " + money.format(y1.uplift) + " potential extra profit in year 1 (" + money.format(total3) + " over 3 years)\n\n" +
+        "Try it with your numbers: " + location.href.split("#")[0];
+      copy(text, "Summary copied. Paste it into a LinkedIn post.");
+    });
+    $("printBtn").addEventListener("click", function () { window.print(); });
+  }
+
+  function applyConfig() {
+    var cta = $("ctaBtn"), fb = $("ctaFallback");
+    if (CONFIG.bookingUrl) {
+      cta.href = CONFIG.bookingUrl; cta.target = "_blank"; cta.rel = "noopener";
+      if (CONFIG.linkedinUrl) {
+        fb.textContent = "Prefer to chat first? ";
+        var li = document.createElement("a");
+        li.href = CONFIG.linkedinUrl; li.target = "_blank"; li.rel = "noopener";
+        li.textContent = "Connect with " + CONFIG.ownerName + " on LinkedIn";
+        li.style.color = "#fff"; li.style.fontWeight = "600";
+        fb.appendChild(li);
+      }
+    } else if (CONFIG.linkedinUrl) {
+      cta.href = CONFIG.linkedinUrl; cta.target = "_blank"; cta.rel = "noopener";
+      cta.textContent = "Message " + CONFIG.ownerName + " on LinkedIn";
+    } else {
+      cta.addEventListener("click", function (e) { e.preventDefault(); fb.textContent = "Booking link coming soon. In the meantime, message " + CONFIG.ownerName + " on LinkedIn."; });
+    }
+    if (CONFIG.ownerName) {
+      var credit = $("credit");
+      credit.textContent = "Built with GitHub Copilot by ";
+      if (CONFIG.linkedinUrl) {
+        var a = document.createElement("a");
+        a.href = CONFIG.linkedinUrl; a.target = "_blank"; a.rel = "noopener"; a.textContent = CONFIG.ownerName;
+        credit.appendChild(a);
+      } else { credit.appendChild(document.createTextNode(CONFIG.ownerName)); }
+      credit.appendChild(document.createTextNode(". No data you enter leaves your browser."));
+    }
+  }
+
+  loadFromHash();
+  syncScalarInputs();
+  renderMix();
+  wire();
+  applyConfig();
+  update();
+})();
+</script>
+</body>
+</html>
