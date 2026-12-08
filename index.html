@@ -209,7 +209,14 @@ footer p { margin-block: 6px; }
           <div><label for="todayMargin">Your licence margin today (%)<small>0% if customers buy direct</small></label><input id="todayMargin" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
           <div><label for="distMargin">Licence margin via distributor (%)<small>Illustrative</small></label><input id="distMargin" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
           <div><label for="incentive">Incentives &amp; rebates (%)<small>Illustrative, programme-dependent</small></label><input id="incentive" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
-          <div><label for="services">New bundled services ($ / user / mo)<small>Optional, for example security or backup</small></label><input id="services" type="number" min="0" step="0.5" inputmode="decimal"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">4</span>Develop higher-margin services</h2>
+        <p class="hint">Estimate monthly service revenue per user from offerings such as security or backup. The calculator estimates gross profit at a 30% margin.</p>
+        <div class="fields">
+          <div><label for="services">New service revenue ($ / user / mo)<small>Optional; revenue before costs</small></label><input id="services" type="number" min="0" step="0.5" inputmode="decimal"></div>
         </div>
       </div>
     </section>
@@ -221,14 +228,25 @@ footer p { margin-block: 6px; }
         <p class="hint" id="resultsHint"></p>
         <div class="kpis">
           <div class="kpi hero-kpi">
-            <div class="label">Extra profit in year 1 with a CSP distributor</div>
+            <div class="label">Extra profit in year 1 with CSP + services</div>
             <div class="value" id="kUplift">$0</div>
             <div class="sub" id="kUplift3"></div>
           </div>
           <div class="kpi"><div class="label">Licence spend you'd manage (yr 1)</div><div class="value" id="kVolume">$0</div><div class="sub" id="kSeats"></div></div>
           <div class="kpi"><div class="label">Avg. licence value per user</div><div class="value" id="kArpu">$0</div><div class="sub">per month</div></div>
           <div class="kpi"><div class="label">Licence profit today (yr 1)</div><div class="value" id="kToday">$0</div></div>
-          <div class="kpi"><div class="label">Profit with distributor (yr 1)</div><div class="value" id="kDist">$0</div></div>
+          <div class="kpi"><div class="label">Licence + service profit (yr 1)</div><div class="value" id="kDist">$0</div></div>
+        </div>
+      </div>
+
+      <div class="card" aria-live="polite">
+        <h2>Additional services opportunity</h2>
+        <p class="hint">Estimated revenue and gross profit from services sold to your managed users, at a 30% margin.</p>
+        <div class="kpis">
+          <div class="kpi"><div class="label">Additional service revenue (yr 1)</div><div class="value" id="kServiceRevenue">$0</div><div class="sub">annual revenue</div></div>
+          <div class="kpi"><div class="label">Service gross profit (yr 1)</div><div class="value" id="kServiceProfit">$0</div><div class="sub">at a 30% margin</div></div>
+          <div class="kpi"><div class="label">Additional service revenue (3 years)</div><div class="value" id="kServiceRevenue3">$0</div><div class="sub">with your seat-growth assumption</div></div>
+          <div class="kpi"><div class="label">Service gross profit (3 years)</div><div class="value" id="kServiceProfit3">$0</div><div class="sub">at a 30% margin</div></div>
         </div>
       </div>
 
@@ -236,10 +254,10 @@ footer p { margin-block: 6px; }
         <h2>3-year outlook</h2>
         <div class="chart-wrap">
           <svg id="chart" viewBox="0 0 560 260" role="img" aria-labelledby="chartTitle chartDesc" width="100%">
-            <title id="chartTitle">Annual profit: today vs. with a CSP distributor</title>
-            <desc id="chartDesc">Grouped bar chart comparing annual licence profit over three years.</desc>
+            <title id="chartTitle">Annual profit: today vs. with a CSP distributor and services</title>
+            <desc id="chartDesc">Grouped bar chart comparing annual profit today with profit from licensing and services over three years.</desc>
           </svg>
-          <div class="legend"><span><span class="swatch sw-today"></span>Today</span><span><span class="swatch sw-dist"></span>With CSP distributor</span></div>
+          <div class="legend"><span><span class="swatch sw-today"></span>Today</span><span><span class="swatch sw-dist"></span>With CSP + services</span></div>
         </div>
       </div>
 
@@ -306,6 +324,7 @@ footer p { margin-block: 6px; }
       { name: "Microsoft 365 Copilot Business (add-on)", price: 21.00, pct: 10 }
     ]
   };
+  var SERVICE_MARGIN = 0.30;
 
   var $ = function (id) { return document.getElementById(id); };
   var money = new Intl.NumberFormat(CONFIG.locale, { style: "currency", currency: CONFIG.currency, maximumFractionDigits: 0 });
@@ -397,8 +416,10 @@ footer p { margin-block: 6px; }
       var seats = seats1 * Math.pow(1 + g, y - 1);
       var volume = seats * arpu * 12;
       var today = volume * todayRate;
-      var dist = volume * distRate + seats * Math.max(0, state.services) * 12;
-      return { year: y, seats: seats, volume: volume, today: today, dist: dist, uplift: dist - today };
+      var servicesRevenue = seats * Math.max(0, state.services) * 12;
+      var serviceProfit = servicesRevenue * SERVICE_MARGIN;
+      var dist = volume * distRate + serviceProfit;
+      return { year: y, seats: seats, volume: volume, today: today, dist: dist, uplift: dist - today, servicesRevenue: servicesRevenue, serviceProfit: serviceProfit };
     });
     var breakdown = state.mix.map(function (r) {
       var users = seats1 * Math.max(0, r.pct) / 100;
@@ -477,7 +498,11 @@ footer p { margin-block: 6px; }
     $("kArpu").textContent = money2.format(r.arpu);
     $("kToday").textContent = money.format(y1.today);
     $("kDist").textContent = money.format(y1.dist);
-    $("resultsHint").textContent = "Based on " + (state.distMargin + state.incentive).toFixed(1).replace(/\.0$/, "") + "% combined margin and incentives" + (state.services > 0 ? " plus " + money2.format(state.services) + " per user per month in bundled services." : ".");
+    $("kServiceRevenue").textContent = money.format(y1.servicesRevenue);
+    $("kServiceProfit").textContent = money.format(y1.serviceProfit);
+    $("kServiceRevenue3").textContent = money.format(r.years.reduce(function (s, y) { return s + y.servicesRevenue; }, 0));
+    $("kServiceProfit3").textContent = money.format(r.years.reduce(function (s, y) { return s + y.serviceProfit; }, 0));
+    $("resultsHint").textContent = "Based on " + (state.distMargin + state.incentive).toFixed(1).replace(/\.0$/, "") + "% combined licence margin and incentives" + (state.services > 0 ? ", plus service profit at a 30% margin." : ".");
 
     var basePct = state.mix.filter(function (m) { return !/add-on/i.test(m.name); }).reduce(function (s, m) { return s + m.pct; }, 0);
     var mt = $("mixTotal");
@@ -524,6 +549,7 @@ footer p { margin-block: 6px; }
       var text = "I just ran my MSP's numbers through the CSP Profit Calculator:\n" +
         "\u2022 " + intf.format(r.seats1) + " Microsoft 365 users across " + intf.format(state.customers) + " customers\n" +
         "\u2022 " + money.format(y1.volume) + " in annual licence spend under management\n" +
+        (state.services > 0 ? "\u2022 " + money.format(y1.servicesRevenue) + " in additional service revenue, generating " + money.format(y1.serviceProfit) + " gross profit at a 30% margin\n" : "") +
         "\u2022 " + money.format(y1.uplift) + " potential extra profit in year 1 (" + money.format(total3) + " over 3 years)\n\n" +
         "Try it with your numbers: " + location.href.split("#")[0];
       copy(text, "Summary copied. Paste it into a LinkedIn post.");
